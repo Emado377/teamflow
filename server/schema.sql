@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS users(id SERIAL PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT now());
+CREATE TABLE IF NOT EXISTS projects(id SERIAL PRIMARY KEY, name TEXT NOT NULL, description TEXT DEFAULT '', owner_id INT REFERENCES users(id), created_at TIMESTAMPTZ DEFAULT now());
+CREATE TABLE IF NOT EXISTS project_members(project_id INT REFERENCES projects(id) ON DELETE CASCADE, user_id INT REFERENCES users(id) ON DELETE CASCADE, role TEXT DEFAULT 'member', PRIMARY KEY(project_id,user_id));
+CREATE TABLE IF NOT EXISTS tasks(id SERIAL PRIMARY KEY, project_id INT REFERENCES projects(id) ON DELETE CASCADE, title TEXT NOT NULL, description TEXT DEFAULT '', status TEXT DEFAULT 'todo' CHECK(status IN('todo','doing','review','done')), priority TEXT DEFAULT 'medium' CHECK(priority IN('low','medium','high')), assignee_id INT REFERENCES users(id) ON DELETE SET NULL, due_date DATE, created_by INT REFERENCES users(id), created_at TIMESTAMPTZ DEFAULT now());
+CREATE TABLE IF NOT EXISTS comments(id SERIAL PRIMARY KEY, task_id INT REFERENCES tasks(id) ON DELETE CASCADE, user_id INT REFERENCES users(id), body TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT now());
+CREATE TABLE IF NOT EXISTS activity(id SERIAL PRIMARY KEY, project_id INT REFERENCES projects(id) ON DELETE CASCADE, user_id INT REFERENCES users(id), text TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_tasks_project ON tasks(project_id);
